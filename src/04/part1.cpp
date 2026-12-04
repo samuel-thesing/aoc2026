@@ -3,24 +3,26 @@
 int solve(const std::string &input) {
 	int result = 0;
 
-    std::regex pattern("(\\d+)");
-
-	auto blocks = split(input, "\n\n");
-	for (const auto& block : blocks) {
-		auto lines = split(block, "\n");
-		auto lines2 = splitInt(block, "\n");
-        const auto [a] = extractData<int>(block, std::regex("(\\d+)"));
-
-		for (const auto& line : lines) {
-
-		}
-	}
-
 	auto lines = split(input, "\n");
-	auto lines2 = splitInt(input, "\n");
 
     for (const auto& line : lines) {
-    	const auto [a] = extractData<int>(line, std::regex("(\\d+)"));
+    	int i = 1;
+    	for (; i < line.length(); ++i) {
+    		auto chars = std::string(i, '-');
+    		int j = 0;
+    		for (; j < line.length(); ++j) {
+    			if (line[j] == '?') continue;
+    			if (chars[j % i] == '-') {
+    				chars[j % i] = line[j];
+    			} else if (chars[j % i] != line[j]) {
+    				break;
+    			}
+    		}
+    		if (j == line.length()) {
+    			break;
+    		}
+    	}
+    	result += i;
     }
 
 	return result;
@@ -28,7 +30,12 @@ int solve(const std::string &input) {
 
 int main(int argc, char** argv) {
     auto runner = Runner<int>(solve, 2026, 4);
-    runner.addTestFile("t1.txt", 0);
+	runner.addTestString("rgbrgbrgbr", 3);
+	runner.addTestString("?rv", 2);
+	runner.addTestString("o??v???y", 5);
+	runner.addTestString("??bg?v??", 4);
+	runner.addTestString("??b?????", 1);
+	runner.addTestString("???", 1);
 
     runner.addInputFile("i1.txt");
 
