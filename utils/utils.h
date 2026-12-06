@@ -170,6 +170,8 @@ void printAdjacencyMatrix(const NamedTable<Key, Value>& mat,
 	}
 }
 
+void printMap(const std::vector<std::vector<int>>& map, int padLen);
+
 /* ====================================================================================================
  * Splitting
  */

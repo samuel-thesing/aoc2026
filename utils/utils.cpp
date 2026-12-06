@@ -56,6 +56,15 @@ std::string trim(std::string s) {
 	return s;
 }
 
+void printMap(const std::vector<std::vector<int>>& map, int padLen) {
+	for (int y = 0; y < map.size(); y++) {
+		for (int x = 0; x < map.size(); x++) {
+			std::cout << padLeft(std::to_string(map[y][x]), padLen);
+		}
+		std::cout << std::endl;
+	}
+}
+
 std::string replaceAll(const std::string& str, const std::string& pattern, const std::string& replace) {
 	size_t n = 0;
 	std::string str_cpy = str;
