@@ -7,7 +7,7 @@
 #include <limits>
 #include <cassert>
 
-#define MAT_TEMPLATE template<typename U> requires supports_arithmetics<U, T> && std::is_convertible_v<U, T>
+#define MAT_TEMPLATE template<typename U> requires std::is_convertible_v<U, T> && supports_arithmetics<U, T>
 
 template<typename T>
 concept is_quad = requires (int M, int N) {
@@ -491,6 +491,10 @@ public:
 typedef Matrix<2, 1, float> Vec2;
 typedef Matrix<3, 1, float> Vec3;
 typedef Matrix<4, 1, float> Vec4;
+
+typedef Matrix<2, 1, double> Vec2d;
+typedef Matrix<3, 1, double> Vec3d;
+typedef Matrix<4, 1, double> Vec4d;
 
 typedef Matrix<2, 1, int> Vec2i;
 typedef Matrix<3, 1, int> Vec3i;

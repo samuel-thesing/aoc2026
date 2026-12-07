@@ -503,7 +503,18 @@ public:
 			return true;
 		}
 
-		spdlog::error("Failed Test '{}': Expected {} but got {}", test.input, test.expected, result);
+		std::stringstream expected, result_str;
+		if constexpr (requires (Result t, std::ostream& os) { os << t; }) {
+			expected << test.expected;
+			result_str << result;
+		} else {
+			assert(result_transform_fn != nullptr);
+			expected << result_transform_fn(test.expected);
+			result_str << result_transform_fn(result);
+		}
+
+		spdlog::error("Failed Test '{}': Expected {} but got {}", test.input, expected.str(), result_str.str());
+
 		tests_failed++;
 		return false;
 	}
@@ -553,11 +564,15 @@ public:
 		auto duration =
 			std::chrono::duration_cast<std::chrono::nanoseconds>(end_time - start_time);
 
-		if (result_transform_fn == nullptr) {
-			spdlog::info("Input Finished '{}': {} ({})", input.input, result, formatTime(duration));
+		std::stringstream result_str;
+		if constexpr (requires (Result t, std::ostream& os) { os << t; }) {
+			result_str << result;
 		} else {
-			spdlog::info("Input Finished '{}': {} ({})", input.input, result_transform_fn(result), formatTime(duration));
+			assert(result_transform_fn != nullptr);
+			result_str << result_transform_fn(result);
 		}
+
+		spdlog::info("Input Finished '{}': {} ({})", input.input, result_str.str(), formatTime(duration));
 
 		return result;
 	}

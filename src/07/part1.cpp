@@ -1,29 +1,84 @@
 #include <utils.h>
 
+enum class LocationType {
+	EXACT,
+	RELATIVE,
+	MIDDLE
+};
+
+struct LocationData {
+	LocationType type = LocationType::EXACT;
+	std::string n1;
+	std::string n2;
+	Vec2i v;
+};
+
 int solve(const std::string &input) {
 	int result = 0;
 
-    std::regex pattern("(\\d+)");
+    std::regex pattern("([-+]?\\d+),([-+]?\\d+)");
 
-	auto blocks = split(input, "\n\n");
-	for (const auto& block : blocks) {
-		auto lines = split(block, "\n");
-		auto lines2 = splitInt(block, "\n");
-        const auto [a] = extractData<int>(block, std::regex("(\\d+)"));
+	auto lines = split(input, "\n");
 
-		for (const auto& line : lines) {
+	auto locs = std::unordered_map<std::string, LocationData>();
+    for (const auto& line : lines) {
+    	const auto parts = split(line, " ");
+    	const auto& name = parts[0];
+    	if (parts[2] == "at") {
+    		const auto [x, y] = extractData<int, int>(parts[3], pattern);
+			locs[name] = LocationData{.type=LocationType::EXACT, .v=Vec2i(x, y)};
+    	} else if (parts[2] == "between") {
+			const auto& n1 = parts[3];
+			const auto& n2 = parts[5];
+    		locs[name] = LocationData{.type=LocationType::MIDDLE, .n1=n1, .n2=n2};
+    	} else {
+    		const auto& rel_name = parts[4];
+    		const auto [x, y] = extractData<int, int>(parts[2], pattern);
+    		locs[name] = LocationData{.type=LocationType::RELATIVE, .n1=rel_name, .v=Vec2i(x, y)};
+    	}
+    }
 
+	std::vector<std::string> stack;
+	stack.emplace_back("SHOVEL");
+	while (!stack.empty()) {
+		auto s = stack.back();
+		auto& loc = locs[s];
+		if (loc.type == LocationType::EXACT) {
+			stack.pop_back();
+			continue;
+		}
+
+		if (loc.type == LocationType::RELATIVE) {
+			auto l1 = locs[loc.n1];
+			if (l1.type != LocationType::EXACT) {
+				stack.emplace_back(loc.n1);
+				continue;
+			}
+
+			loc.type = LocationType::EXACT;
+			loc.v += l1.v;
+			stack.pop_back();
+		} else if (loc.type == LocationType::MIDDLE) {
+			auto l1 = locs[loc.n1];
+			auto l2 = locs[loc.n2];
+			if (l1.type != LocationType::EXACT) {
+				stack.emplace_back(loc.n1);
+			}
+			if (l2.type != LocationType::EXACT) {
+				stack.emplace_back(loc.n2);
+			}
+			if (l1.type != LocationType::EXACT || l2.type != LocationType::EXACT)
+				continue;
+
+			loc.type = LocationType::EXACT;
+			loc.v = l1.v + (l2.v - l1.v) / 2;
+			stack.pop_back();
 		}
 	}
 
-	auto lines = split(input, "\n");
-	auto lines2 = splitInt(input, "\n");
-
-    for (const auto& line : lines) {
-    	const auto [a] = extractData<int>(line, std::regex("(\\d+)"));
-    }
-
-	return result;
+	const auto shovel_loc = locs["SHOVEL"];
+	std::cout << shovel_loc.v.x() << ',' << shovel_loc.v.y() << std::endl;
+	return 0;
 }
 
 int main(int argc, char** argv) {
