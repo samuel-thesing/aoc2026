@@ -1,34 +1,28 @@
 #include <utils.h>
 
-int solve(const std::string &input) {
-	int result = 0;
+std::string solve(const std::string &input) {
+	const auto lines = split(input, "\n");
+	const std::string seed = lines[0].substr(6);
+	const int pwd_start = std::stoi(lines[1].substr(16));
+	const int pwd_len = std::stoi(lines[2].substr(17));
 
-    std::regex pattern("(\\d+)");
+	std::vector<char> pwd(seed.begin(), seed.end());
+	pwd.reserve(pwd_start + pwd_len);
 
-	auto blocks = split(input, "\n\n");
-	for (const auto& block : blocks) {
-		auto lines = split(block, "\n");
-		auto lines2 = splitInt(block, "\n");
-        const auto [a] = extractData<int>(block, std::regex("(\\d+)"));
-
-		for (const auto& line : lines) {
-
-		}
-	}
-
-	auto lines = split(input, "\n");
-	auto lines2 = splitInt(input, "\n");
-
-    for (const auto& line : lines) {
-    	const auto [a] = extractData<int>(line, std::regex("(\\d+)"));
+	int step = 1;
+    while (pwd.size() < pwd_start + pwd_len) {
+    	for (int i = step-1 + step-1; i >= step-1; --i) {
+    		pwd.emplace_back(pwd[i]);
+    	}
+    	step++;
     }
 
-	return result;
+	return std::string(pwd.begin() + (pwd_start - 1), pwd.begin() + (pwd_start + pwd_len - 1));
 }
 
 int main(int argc, char** argv) {
-    auto runner = Runner<int>(solve, 2026, 8);
-    runner.addTestFile("t1.txt", 0);
+    auto runner = Runner<std::string>(solve, 2026, 8);
+    runner.addTestFile("t1.txt", "dceacbed");
 
     runner.addInputFile("i1.txt");
 
