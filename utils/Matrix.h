@@ -90,6 +90,14 @@ public:
 		return true;
 	}
 
+	bool operator<(const Type& m) const {
+		for (int i = 0; i < M * N; ++i) {
+			if (get(i) < m.get(i)) return true;
+			if (get(i) > m.get(i)) return false;
+		}
+		return false;
+	}
+
 	Type& operator=(Type const& m) {
 		std::memcpy(this->data, m.data, M*N*sizeof(T));
 		return *this;
