@@ -310,7 +310,7 @@ std::string formatTime(std::chrono::duration<std::chrono::nanoseconds::rep, std:
 		365 // years
 	};
 
-	const char* names[] = {" ns", " μs ", " ms ", " s ", " min ", " h ", " d "};
+	const char* names[] = {" ns", " \u03bcs ", " ms ", " s ", " min ", " h ", " d "};
 
 	auto rest = duration.count();
 	int i = 0;

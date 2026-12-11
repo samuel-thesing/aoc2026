@@ -21,6 +21,11 @@
 #include <sstream>
 #include <numeric>
 
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 #include <spdlog/spdlog.h>
 
 #include "Matrix.h"
@@ -460,6 +465,9 @@ private:
 
 public:
 	Runner(SolverFn solve_fn, const int year, const int day) : solve_fn(solve_fn), tests_failed(0), tests_succeeded(0) {
+#ifdef _WIN32
+		SetConsoleOutputCP(CP_UTF8);
+#endif
 		initLogger();
 		spdlog::info("==================================================");
 		spdlog::info("=========== Advent of Code {} Day {} ===========", year, padLeft(std::to_string(day), 2, '0'));
