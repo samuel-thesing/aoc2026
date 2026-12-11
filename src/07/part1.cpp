@@ -13,9 +13,7 @@ struct LocationData {
 	Vec2i v;
 };
 
-int solve(const std::string &input) {
-	int result = 0;
-
+Vec2i solve(const std::string &input) {
     std::regex pattern("([-+]?\\d+),([-+]?\\d+)");
 
 	auto lines = split(input, "\n");
@@ -77,13 +75,16 @@ int solve(const std::string &input) {
 	}
 
 	const auto shovel_loc = locs["SHOVEL"];
-	std::cout << shovel_loc.v.x() << ',' << shovel_loc.v.y() << std::endl;
-	return 0;
+	return shovel_loc.v;
 }
 
 int main(int argc, char** argv) {
-    auto runner = Runner<int>(solve, 2026, 7);
-    runner.addTestFile("t1.txt", 0);
+    auto runner = Runner<Vec2i>(solve, 2026, 7);
+	runner.setResultTransformation([](const Vec2i& v) {
+		return std::to_string(v.x()) + ',' + std::to_string(v.y());
+	});
+
+    runner.addTestFile("t1.txt", Vec2i(10185, 13797));
 
     runner.addInputFile("i1.txt");
 

@@ -479,7 +479,7 @@ public:
 		return m;
 	}
 
-	friend std::ostream& operator <<(std::ostream& os, Type const& m) {
+	friend std::ostream& operator <<(std::ostream& os, Type const& m) requires (N > 1) {
 		os << '{';
 		for (int i = 0; i < M; i++) {
 			if (i != 0) os << ' ';
@@ -491,6 +491,16 @@ public:
 			if (i != M-1) os << "},\n";
 		}
 		os << "}}";
+		return os;
+	}
+
+	friend std::ostream& operator <<(std::ostream& os, Type const& m) requires (N == 1) {
+		os << '(';
+		for (int j = 0; j < N; j++) {
+			os << m.get(j);
+			if (j != N-1) os << ", ";
+		}
+		os << ")";
 		return os;
 	}
 

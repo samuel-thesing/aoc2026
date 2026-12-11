@@ -23,6 +23,7 @@
 
 #ifdef _WIN32
 #define NOMINMAX
+#define NOGDI
 #include <windows.h>
 #endif
 
@@ -573,11 +574,17 @@ public:
 			std::chrono::duration_cast<std::chrono::nanoseconds>(end_time - start_time);
 
 		std::stringstream result_str;
-		if constexpr (requires (Result t, std::ostream& os) { os << t; }) {
-			result_str << result;
-		} else {
+		if (result_transform_fn != nullptr) {
 			assert(result_transform_fn != nullptr);
 			result_str << result_transform_fn(result);
+		} else if constexpr (requires (Result t, std::ostream& os) { os << t; }) {
+			result_str << result;
+		} else if constexpr (requires (Result t) { std::to_string(t); }) {
+			result_str << std::to_string(result);
+		} else if constexpr (requires (Result t) { std::string(t); }) {
+			result_str << std::string(result);
+		} else {
+			spdlog::error("No way found to convert ResultType to string. Need result_transformer.");
 		}
 
 		spdlog::info("Input Finished '{}': {} ({})", input.input, result_str.str(), formatTime(duration));
@@ -596,8 +603,6 @@ public:
 	std::vector<Result> run() {
 		if (!runTests()) return {};
 		runInputs();
-
-		spdlog::info("");
 		return results;
 	}
 };

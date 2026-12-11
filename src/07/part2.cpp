@@ -1,6 +1,8 @@
 #include <ranges>
 #include <utils.h>
 
+#include "Frac.h"
+
 /*
  * I give up. For now.
  * This is the first year where i didn't immediately grab Z3 after seeing equations. Maybe i should have done that ...
@@ -24,21 +26,9 @@ struct LocationData {
 };
 
 struct Equation {
-	std::unordered_map<int, int64_t> coeffs;
+	std::unordered_map<int, Fracl> coeffs;
 	Vec2d rhs;
 };
-
-int64_t gcd(int64_t a, int64_t b) {
-	while (a % b != 0) {
-		a %= b;
-		std::swap(a, b);
-	}
-	return b;
-}
-
-int64_t lcm(const int64_t a, const int64_t b) {
-	return a * b / gcd(a, b);
-}
 
 int findRowWithCoeff(const std::vector<Equation>& eqs, const int c) {
 	for (int i = 0; i < eqs.size(); i++) {
@@ -62,7 +52,7 @@ int findRowWithCoeff(const std::vector<Equation>& eqs, const int c) {
 void replaceCoeffWithRHS(std::vector<Equation>& eqs, const int c, const Vec2d& rhs) {
 	for (auto& eq : eqs) {
 		if (eq.coeffs.contains(c)) {
-			const int64_t s = eq.coeffs[c];
+			const auto s = eq.coeffs[c];
 			eq.rhs -= s * rhs;
 			eq.coeffs.erase(c);
 		}
@@ -291,7 +281,6 @@ Vec2d solve(const std::string &input, const std::string& target) {
 	validate(locs, v, id_to_name);
 
 	const auto x = v.at(name_to_id[target]);
-	std::cout << x.x() << ',' << x.y() << std::endl;
 	return x;
 }
 
